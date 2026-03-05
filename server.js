@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 
@@ -7,6 +6,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(__dirname));
 
 // テーブル作成
 db.run(`
@@ -24,33 +24,44 @@ db.run(`
   WHERE NOT EXISTS (SELECT 1 FROM tasks)
 `);
 
-//get
+// GET（一覧取得）
 app.get("/todos", (req, res) => {
-  db.all("SELECT * FROM todos", [], (err, rows) => {
+  db.all("SELECT * FROM tasks", [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
     res.json(rows);
   });
 });
 
-//post
+// POST（追加）
 app.post("/todos", (req, res) => {
   const { title } = req.body;
 
   db.run(
-    "INSERT INTO todos(title) VALUES(?)",
+    "INSERT INTO tasks(title, status) VALUES(?, 'todo')",
     [title],
     function (err) {
-      res.json({ id: this.lastID, title });
+      if (err) {
+        res.status(500).json({ error: err.message });
+        return;
+      }
+      res.json({ id: this.lastID, title, status: "todo" });
     }
   );
 });
 
-//delete
+// DELETE（削除）
 app.delete("/todos/:id", (req, res) => {
-  db.run("DELETE FROM todos WHERE id=?", [req.params.id], () => {
+  db.run("DELETE FROM tasks WHERE id=?", [req.params.id], function (err) {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
     res.json({ message: "deleted" });
   });
 });
-
 
 app.listen(3000, () => {
   console.log("Server running on http://localhost:3000");

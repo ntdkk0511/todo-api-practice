@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>Todo App</title>
+<meta charset="UTF-8">
+<title>Todo App</title>
 </head>
+
 <body>
 
 <h1>タスク管理</h1>
@@ -17,7 +18,7 @@
 
 // タスク一覧取得
 async function loadTasks() {
-  const res = await fetch("http://localhost:3000/tasks");
+  const res = await fetch("http://localhost:3000/todos");
   const tasks = await res.json();
 
   const list = document.getElementById("taskList");
@@ -40,7 +41,7 @@ async function loadTasks() {
 async function addTask() {
   const input = document.getElementById("taskInput");
 
-  await fetch("http://localhost:3000/tasks", {
+  await fetch("http://localhost:3000/todos", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -56,7 +57,7 @@ async function addTask() {
 
 // 削除
 async function deleteTask(id) {
-  await fetch(`http://localhost:3000/tasks/${id}`, {
+  await fetch(`http://localhost:3000/todos/${id}`, {
     method: "DELETE"
   });
 
