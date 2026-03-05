@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Todo App</title>
+</head>
+<body>
+
+<h1>タスク管理</h1>
+
+<input id="taskInput" placeholder="タスク入力">
+<button onclick="addTask()">追加</button>
+
+<ul id="taskList"></ul>
+
+<script>
+
+// タスク一覧取得
+async function loadTasks() {
+  const res = await fetch("http://localhost:3000/tasks");
+  const tasks = await res.json();
+
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  tasks.forEach(task => {
+    const li = document.createElement("li");
+    li.textContent = task.title;
+
+    const del = document.createElement("button");
+    del.textContent = "削除";
+    del.onclick = () => deleteTask(task.id);
+
+    li.appendChild(del);
+    list.appendChild(li);
+  });
+}
+
+// 新規作成
+async function addTask() {
+  const input = document.getElementById("taskInput");
+
+  await fetch("http://localhost:3000/tasks", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      title: input.value
+    })
+  });
+
+  input.value = "";
+  loadTasks();
+}
+
+// 削除
+async function deleteTask(id) {
+  await fetch(`http://localhost:3000/tasks/${id}`, {
+    method: "DELETE"
+  });
+
+  loadTasks();
+}
+
+loadTasks();
+
+</script>
+
+</body>
+</html>
